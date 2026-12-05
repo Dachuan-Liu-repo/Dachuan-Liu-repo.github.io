@@ -1,70 +1,510 @@
-<!doctype html>
+<!DOCTYPE HTML>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lattice simulator for rolling modular robots · Dachuan Liu</title>
-<meta name="description" content="A simulator that plans how magnetic rolling modular robots rearrange themselves, from 20 modules in full physics to 100,000 on a lattice.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script>
-  try { const t = localStorage.getItem("theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}
-</script>
-<style>
-  /* Same tokens as the home page. One narrow column: title, film, four sizes, limits. */
-  :root {
-    --paper: #FFFFFF; --panel: #F2F5F8; --ink: #17202A; --muted: #5C6773; --rule: #DDE3E9; --accent: #1D5FA6;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --paper: #151B21; --panel: #1E262E; --ink: #E4E9EE; --muted: #97A2AE; --rule: #2A333D; --accent: #7EBFE6; color-scheme: dark; }
-  }
-  :root[data-theme="dark"] { --paper: #151B21; --panel: #1E262E; --ink: #E4E9EE; --muted: #97A2AE; --rule: #2A333D; --accent: #7EBFE6; color-scheme: dark; }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 16.5px; line-height: 1.7; -webkit-text-size-adjust: 100%; }
-  a { color: var(--accent); text-decoration: none; }
-  a:hover { text-decoration: underline; text-underline-offset: 3px; }
-  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
-  .bar { border-bottom: 1px solid var(--rule); }
-  .bar-inner { max-width: 52rem; margin: 0 auto; padding: 0 1.5rem; height: 4.2rem; display: flex; align-items: center; }
-  .brand { font-weight: 600; font-size: 1.15rem; color: var(--ink); }
-  main { max-width: 52rem; margin: 0 auto; padding: 3rem 1.5rem 3.5rem; display: flex; flex-direction: column; gap: 2.4rem; }
-  h1 { font-size: 2rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 0.8rem; text-wrap: balance; }
-  h2 { font-size: 1.2rem; font-weight: 600; margin: 0 0 0.7rem; }
-  p { margin: 0; max-width: 42rem; }
-  .by { color: var(--muted); font-size: 0.95rem; margin-top: 0.6rem; }
-  .film { background: #fff; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
-  video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #fff; }
-  .sizes { list-style: none; margin: 0; padding: 0; }
-  .sizes li { display: grid; grid-template-columns: 6.5rem 1fr; gap: 1.2rem; padding: 0.7rem 0; border-top: 1px solid var(--rule); }
-  .sizes li:last-child { border-bottom: 1px solid var(--rule); }
-  .sizes b { font-weight: 600; font-variant-numeric: tabular-nums; }
-  .note { color: var(--muted); font-size: 0.95rem; }
-  @media (max-width: 520px) { body { font-size: 16px; } .sizes li { grid-template-columns: 1fr; gap: 0; } }
-</style>
-</head>
-<body>
-<header class="bar"><div class="bar-inner"><a class="brand" href="../">← Dachuan Liu</a></div></header>
-<main>
-  <section>
-    <h1>A lattice simulator for magnetic rolling modular robots</h1>
-    <p>Disc-shaped robots that roll around one another can rearrange themselves into new shapes. This simulator plans those moves and checks each one against magnet and friction forces.</p>
-    <p class="by">University of Michigan, Robotics Department. Advisor: Prof. Steven Ceron</p>
-  </section>
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 
-  <div class="film"><video controls preload="metadata" playsinline poster="poster.jpg" src="demo.mp4"></video></div>
+    <title>Dachuan Liu</title>
 
-  <section>
-    <h2>Four sizes</h2>
-    <ul class="sizes">
-      <li><b>20</b><span>Full rigid-body physics in MuJoCo: a block becomes a line.</span></li>
-      <li><b>968</b><span>One connected net of chains becomes one connected U. 38 groups join the standing wall one after another; all 968 target sites filled.</span></li>
-      <li><b>10,121</b><span>Earlier version, 370 groups that travel separately and are not connected to each other. 96% of target sites filled.</span></li>
-      <li><b>100,000</b><span>One structure, block to U: 15.8 million rolls planned and checked in two to three minutes.</span></li>
-    </ul>
-  </section>
+    <meta name="author" content="Dachuan Liu">
+    <meta name="description" content="Dachuan Liu, undergraduate researcher in multi-agent path finding and swarm robotics at the University of Michigan and Shanghai Jiao Tong University.">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" type="text/css" href="stylesheet.css">
+  </head>
 
-  <p class="note">Limits: the connected run has been done only up to 968 modules, once per scene. In the 10,121-module run the U is built in separate segments, and forces between groups are not modelled. Code is available on request.</p>
-</main>
-</body>
+  <body>
+    <table style="width:100%;max-width:800px;border:0px;border-spacing:0px;border-collapse:separate;margin-right:auto;margin-left:auto;"><tbody>
+      <tr style="padding:0px">
+        <td style="padding:0px">
+
+          <!-- Header -->
+          <table style="width:100%;border:0px;border-spacing:0px;border-collapse:separate;margin-right:auto;margin-left:auto;"><tbody>
+            <tr class="stack" style="padding:0px">
+              <td style="padding:2.5%;width:63%;vertical-align:middle">
+                <p class="name" style="text-align: center;">
+                  Dachuan Liu
+                </p>
+                <p>
+                  I am a senior undergraduate in Computer Engineering at the <a href="https://umich.edu/">University of Michigan</a>.
+                  I am also in a dual-degree program in Mechanical Engineering at <a href="https://gc.sjtu.edu.cn/">SJTU Global College</a>, Shanghai Jiao Tong University.
+                </p>
+                <p>
+                  At Shanghai Jiao Tong University, I work with Professor <a href="https://sites.ji.sjtu.edu.cn/zren">Zhongqiang Ren</a> in the Robotics, Autonomy, and Planning Lab on multi-agent path finding.
+                  At Michigan, I work with Professor <a href="https://samlab.robotics.umich.edu/">Steven Ceron</a> in the Synergetic Adaptive Machinas Lab on swarms of modular robots.
+                </p>
+                <p style="color: brown;">
+                  I am applying to graduate programs in robotics for Fall 2027.
+                </p>
+                <p style="text-align:center">
+                  <a href="mailto:dachuan@umich.edu">Email</a> &nbsp;/&nbsp;
+                  <a href="CV.pdf">CV</a> &nbsp;/&nbsp;
+                  <a href="https://scholar.google.com/citations?user=m5lcBJwAAAAJ&amp;hl=en">Google Scholar</a> &nbsp;/&nbsp;
+                  <a href="https://github.com/Dachuan-Liu-repo">GitHub</a>
+                </p>
+              </td>
+              <td class="photo-cell" style="padding:2.5%;width:37%;max-width:37%">
+                <a href="images/profile.jpg"><img style="width:100%;max-width:100%;aspect-ratio: 1 / 1;object-fit: cover;border-radius: 50%;" alt="Photo of Dachuan Liu" src="images/profile.jpg"></a>
+              </td>
+            </tr>
+          </tbody></table>
+
+          <!-- Research -->
+          <table style="width:100%;border:0px;border-spacing:0px;border-collapse:separate;margin-right:auto;margin-left:auto;"><tbody>
+            <tr>
+              <td style="padding:16px;width:100%;vertical-align:middle">
+                <h2>Research</h2>
+                <p>
+                  I work on planning for large robot teams.
+                  Real robots have different sizes and speeds, so their moves do not start or end at the same time.
+                  I build planners that handle hundreds of such robots and keep improving their plans while time remains.
+                  I hope these planners will help robot teams in warehouses and logistics move goods faster.
+                </p>
+              </td>
+            </tr>
+          </tbody></table>
+
+          <!-- Publications -->
+          <table style="width:100%;border:0px;border-spacing:0px;border-collapse:separate;margin-right:auto;margin-left:auto;"><tbody>
+            <tr>
+              <td style="padding:16px 16px 0px 16px;width:100%;vertical-align:middle">
+                <h2>Publications</h2>
+              </td>
+            </tr>
+          </tbody></table>
+          <table style="width:100%;border:0px;border-spacing:0px 10px;border-collapse:separate;margin-right:auto;margin-left:auto;"><tbody>
+
+<!-- LSRP*-LA -->
+<tr class="stack" bgcolor="#ffffd0">
+  <td class="thumb-cell" style="padding:16px;width:20%;vertical-align:middle">
+    <div class="thumb">
+      <img src="images/lsrp_la_grid.png" alt="Grid with two long tugger trains and two small robots moving at different speeds">
+    </div>
+  </td>
+  <td style="padding:20px;width:75%;vertical-align:middle">
+    <a href="https://arxiv.org/abs/2611.33793">
+      <span class="papertitle">LSRP*-LA: Scalable and Anytime Multi-Agent Path Finding for Large Agents with Asynchronous Actions</span>
+    </a>
+    <br>
+    <strong>Dachuan Liu</strong>,
+    Shizhe Zhao,
+    <a href="https://sites.ji.sjtu.edu.cn/zren">Zhongqiang Ren</a>
+    <br>
+    <span class="status">Under review</span>, <em>IEEE Robotics and Automation Letters (RA-L)</em>
+    <br>
+    <a href="https://arxiv.org/abs/2611.33793">arXiv</a> /
+    <a href="https://arxiv.org/pdf/2611.33793">PDF</a> /
+    code will be released after acceptance
+    <p>
+      LSRP*-LA plans paths for large agents that occupy several cells and move at different speeds.
+      LSRP*-LA is complete and anytime.
+      In tests with up to 800 agents, it handles twice as many agents as the baselines, and its solution cost is about half that of recent synchronous planners for large agents.
+    </p>
+  </td>
+</tr>
+
+<!-- LSRP* -->
+<tr class="stack">
+  <td class="thumb-cell" style="padding:16px;width:20%;vertical-align:middle">
+    <div class="thumb">
+      <canvas id="mapf" width="150" height="105" role="img" aria-label="Animated warehouse grid where four agents with different speeds move to their goals without colliding. The dots on each agent show how many time steps one move takes."></canvas>
+    </div>
+  </td>
+  <td style="padding:20px;width:75%;vertical-align:middle">
+    <a href="https://arxiv.org/abs/2611.10363">
+      <span class="papertitle">LSRP*: Scalable and Anytime Planning for Multi-Agent Path Finding with Asynchronous Actions</span>
+    </a>
+    <br>
+    <strong>Dachuan Liu</strong>,
+    Shuai Zhou,
+    Shizhe Zhao,
+    <a href="https://sites.ji.sjtu.edu.cn/zren">Zhongqiang Ren</a>
+    <br>
+    <span class="status">Under review</span>, <em>IEEE International Conference on Robotics and Automation (ICRA)</em> 2027
+    <br>
+    <a href="https://arxiv.org/abs/2611.10363">arXiv</a> /
+    <a href="https://arxiv.org/pdf/2611.10363">PDF</a> /
+    code will be released after acceptance
+    <p>
+      LSRP* is an anytime planner for multi-agent path finding with asynchronous actions, where each agent moves at its own speed.
+      LSRP* keeps improving its solution until the time budget runs out.
+      In tests with up to 1,000 agents, LSRP* handles up to 25% more agents than LSRP and cuts up to 40% of the solution cost found by LSRP.
+    </p>
+  </td>
+</tr>
+
+          </tbody></table>
+
+          <!-- Projects -->
+          <table style="width:100%;border:0px;border-spacing:0px;border-collapse:separate;margin-right:auto;margin-left:auto;"><tbody>
+            <tr>
+              <td style="padding:16px 16px 0px 16px;width:100%;vertical-align:middle">
+                <h2>Projects</h2>
+              </td>
+            </tr>
+          </tbody></table>
+          <table style="width:100%;border:0px;border-spacing:0px 10px;border-collapse:separate;margin-right:auto;margin-left:auto;"><tbody>
+
+<!-- Lattice simulator -->
+<tr class="stack" onmouseenter="lattice_start()" onmouseleave="lattice_stop()">
+  <td class="thumb-cell" style="padding:16px;width:20%;vertical-align:middle">
+    <div class="thumb">
+      <img src="images/lattice_thumb.jpg" alt="Modular robots moving from a block into a U shape in the lattice simulator">
+      <video id="lattice_video" class="hover-layer" muted loop playsinline preload="none" aria-label="Lattice simulator demo">
+        <source src="lattice-sim/demo.mp4" type="video/mp4">
+      </video>
+    </div>
+  </td>
+  <td style="padding:20px;width:75%;vertical-align:middle">
+    <a href="lattice-sim/">
+      <span class="papertitle">A Lattice Simulator for Magnetic Rolling Modular Robots</span>
+    </a>
+    <br>
+    Synergetic Adaptive Machinas Lab, University of Michigan. Advisor: <a href="https://samlab.robotics.umich.edu/">Steven Ceron</a>
+    <br>
+    <a href="lattice-sim/">project page</a> /
+    code available on request
+    <p>
+      Disc-shaped robots roll around one another to rearrange into new shapes.
+      The simulator plans these moves and checks each one against magnet and friction forces.
+      It runs from 20 modules in full physics to 100,000 modules on a lattice.
+    </p>
+  </td>
+</tr>
+
+<!-- RankPP -->
+<tr class="stack" onmouseenter="rankpp_start()" onmouseleave="rankpp_stop()">
+  <td class="thumb-cell" style="padding:16px;width:20%;vertical-align:middle">
+    <div class="thumb">
+      <img src="images/rankpp_still.png" alt="Agents on a grid planned by RankPP">
+      <img id="rankpp_gif" class="hover-layer" src="images/rankpp_still.png" alt="Animation of agents planned by RankPP">
+    </div>
+  </td>
+  <td style="padding:20px;width:75%;vertical-align:middle">
+    <a href="https://github.com/Dachuan-Liu-repo/RankPP">
+      <span class="papertitle">RankPP: Learning Which Robot Goes First</span>
+    </a>
+    <br>
+    <strong>Dachuan Liu</strong>
+    <br>
+    <a href="https://github.com/Dachuan-Liu-repo/RankPP">code</a>
+    <p>
+      RankPP learns priority orders for prioritized planning in multi-agent path finding with asynchronous actions.
+      A Plackett-Luce policy trained with REINFORCE raised the success rate of a single planning attempt from 35.8% to 44.0% on 500 test instances.
+      Everything is written from scratch in C++17.
+    </p>
+  </td>
+</tr>
+
+          </tbody></table>
+
+          <!-- Miscellanea -->
+          <table style="width:100%;margin:0 auto;border:0;border-spacing:0;padding:16px;"><tbody>
+            <tr>
+              <td>
+                <h2>Miscellanea</h2>
+              </td>
+            </tr>
+          </tbody></table>
+          <table style="width:100%;border:0px;border-spacing:0px;border-collapse:separate;margin-right:auto;margin-left:auto;"><tbody>
+
+            <tr class="stack">
+              <td align="center" style="padding:16px;width:20%;vertical-align:middle">
+                <div class="colored-box" style="background-color: #aaba9e;">
+                  <h2>Teaching</h2>
+                </div>
+              </td>
+              <td style="padding:8px;width:80%;vertical-align:middle">
+                Instructional Aide, EECS 216 (Introduction to Signals and Systems), Fall 2026, University of Michigan<br>
+                Teaching Assistant, ECE 216 (Introduction to Signals and Systems), Summer 2026, SJTU Global College<br>
+                Grader, EECS 216 (Introduction to Signals and Systems), Winter 2026, University of Michigan<br>
+                Teaching Assistant, MATH 286 (Differential Equations and Linear Algebra), Fall 2025, SJTU Global College<br>
+                Volunteer Teacher, Guanzhong Primary School, Yingshang, Anhui, Summer 2024
+              </td>
+            </tr>
+
+            <tr class="stack">
+              <td align="center" style="padding:16px;width:20%;vertical-align:middle">
+                <div class="colored-box" style="background-color: #a9c4d8;">
+                  <h2>Service</h2>
+                </div>
+              </td>
+              <td style="padding:8px;width:80%;vertical-align:middle">
+                Sub-reviewer, <em>IEEE Transactions on Intelligent Transportation Systems</em>, 2026
+              </td>
+            </tr>
+
+            <tr class="stack">
+              <td align="center" style="padding:16px;width:20%;vertical-align:middle">
+                <div class="colored-box" style="background-color: #edd892;">
+                  <h2>Awards</h2>
+                </div>
+              </td>
+              <td style="padding:8px;width:80%;vertical-align:middle">
+                Dean's List and University Honors, University of Michigan, Fall 2025 and Winter 2026<br>
+                Student Development Scholarship, SJTU Global College, 2023&ndash;2024<br>
+                Outstanding Student Scholarship (Class B), Shanghai Jiao Tong University, 2023&ndash;2024
+              </td>
+            </tr>
+
+            <tr class="stack">
+              <td align="center" style="padding:16px;width:20%;vertical-align:middle">
+                <div class="colored-box" style="background-color: #fcb97d;">
+                  <h2>Other Research</h2>
+                </div>
+              </td>
+              <td style="padding:8px;width:80%;vertical-align:middle">
+                Multidisciplinary Design Program, University of Michigan, 2026&ndash;present. Advisor: Paul Green<br>
+                Driving-simulation experiments in Unreal Engine 5 on drivers' visual demand around obstacles.
+              </td>
+            </tr>
+
+          </tbody></table>
+
+          <!-- Footer -->
+          <table style="width:100%;border:0px;border-spacing:0px;border-collapse:separate;margin-right:auto;margin-left:auto;"><tbody>
+            <tr>
+              <td style="padding:0px">
+                <br>
+                <p style="text-align:right;font-size:small;">
+                  Last updated December 2026.
+                  Thanks to <a href="https://github.com/jonbarron">Jon Barron</a> for the <a href="https://github.com/jonbarron/jonbarron_website">website template</a>.
+                </p>
+              </td>
+            </tr>
+          </tbody></table>
+
+        </td>
+      </tr>
+    </tbody></table>
+
+    <script type="text/javascript">
+      // Lattice simulator: play the demo video on hover.
+      const lattice_video = document.getElementById('lattice_video');
+      function lattice_start() {
+        lattice_video.preload = 'auto';
+        lattice_video.play().then(function () {
+          lattice_video.style.opacity = '1';
+        }).catch(function () {});
+      }
+      function lattice_stop() {
+        lattice_video.pause();
+        lattice_video.style.opacity = '0';
+      }
+
+      // RankPP: show the animation on hover, starting from its first frame.
+      const rankpp_gif = document.getElementById('rankpp_gif');
+      function rankpp_start() {
+        rankpp_gif.src = 'images/rankpp_demo.gif?restart=' + Date.now();
+        rankpp_gif.style.opacity = '1';
+      }
+      function rankpp_stop() {
+        rankpp_gif.style.opacity = '0';
+        rankpp_gif.src = 'images/rankpp_still.png';
+      }
+    </script>
+
+    <script type="text/javascript">
+      // LSRP* thumbnail: agents with different speeds (dots = time steps per move)
+      // move between shelves without colliding, using prioritized space-time A*.
+      (function () {
+        const W = 10, H = 7, N = 4, HORIZON = 120, TICK_MS = 160, PAUSE_MS = 900;
+        const DUR = [1, 2, 3, 2];
+        const COLORS = ["#2448B8", "#0F7F62", "#B4232F", "#A86F00"];
+        const PALETTE = { cell: "#c4ccd5", shelf: "#e4e9ee", edge: "#a9b5c1", paper: "#ffffff" };
+        const SHELVES = [];
+        for (const y of [2, 4]) for (const [a, b] of [[2, 3], [6, 7]]) SHELVES.push([y, a, b]);
+
+        const blocked = new Set();
+        for (const [y, a, b] of SHELVES) for (let x = a; x <= b; x++) blocked.add(y * W + x);
+        const free = [];
+        for (let c = 0; c < W * H; c++) if (!blocked.has(c)) free.push(c);
+
+        const moves = c => {
+          const x = c % W, y = (c / W) | 0, out = [];
+          if (x > 0) out.push(c - 1);
+          if (x < W - 1) out.push(c + 1);
+          if (y > 0) out.push(c - W);
+          if (y < H - 1) out.push(c + W);
+          return out.filter(n => !blocked.has(n));
+        };
+        const dist = (a, b) => Math.abs(a % W - b % W) + Math.abs(((a / W) | 0) - ((b / W) | 0));
+
+        // occ holds "tick:cell" for every cell an agent occupies at that tick.
+        const freeDuring = (occ, cells, t0, t1) => {
+          for (let k = t0; k <= t1; k++) for (const c of cells) if (occ.has(k + ":" + c)) return false;
+          return true;
+        };
+
+        // Space-time A*: a move costs d ticks, a wait costs 1 tick.
+        function plan(start, goal, d, occ) {
+          const heap = [];
+          const push = n => { heap.push(n); let i = heap.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p].f <= heap[i].f) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+          const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < heap.length && heap[l].f < heap[m].f) m = l; if (r < heap.length && heap[r].f < heap[m].f) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
+          const seen = new Set();
+          push({ c: start, t: 0, f: dist(start, goal) * d, prev: null });
+          while (heap.length) {
+            const n = pop();
+            const key = n.t * W * H + n.c;
+            if (seen.has(key)) continue;
+            seen.add(key);
+            if (n.c === goal && freeDuring(occ, [goal], n.t, HORIZON)) {
+              const path = [];
+              for (let m = n; m; m = m.prev) path.push({ c: m.c, t: m.t });
+              return path.reverse();
+            }
+            if (n.t + d > HORIZON) continue;
+            if (freeDuring(occ, [n.c], n.t, n.t + 1)) push({ c: n.c, t: n.t + 1, f: n.t + 1 + dist(n.c, goal) * d, prev: n });
+            for (const nb of moves(n.c)) {
+              const t = n.t + d;
+              if (seen.has(t * W * H + nb)) continue;
+              if (!freeDuring(occ, [n.c, nb], n.t, t)) continue;
+              push({ c: nb, t, f: t + dist(nb, goal) * d, prev: n });
+            }
+          }
+          return null;
+        }
+
+        function reserve(path, occ) {
+          for (let i = 0; i + 1 < path.length; i++) {
+            const a = path[i], b = path[i + 1];
+            for (let k = a.t; k <= b.t; k++) { occ.add(k + ":" + a.c); occ.add(k + ":" + b.c); }
+          }
+          const end = path[path.length - 1];
+          for (let k = end.t; k <= HORIZON; k++) occ.add(k + ":" + end.c);
+        }
+
+        function solve(starts, goals) {
+          const order = [...Array(N).keys()];
+          for (let attempt = 0; attempt < 25; attempt++) {
+            if (attempt) order.sort(() => Math.random() - 0.5);
+            const occ = new Set(), paths = [];
+            for (let i = 0; i < N; i++) occ.add("0:" + starts[i]);
+            let ok = true;
+            for (const i of order) {
+              const others = new Set(occ);
+              others.delete("0:" + starts[i]);
+              const p = plan(starts[i], goals[i], DUR[i], others);
+              if (!p) { ok = false; break; }
+              reserve(p, occ);
+              paths[i] = p;
+            }
+            if (ok) return paths;
+          }
+          return null;
+        }
+
+        const pick = (k, exclude) => {
+          const pool = free.filter(c => !exclude.has(c)), out = [];
+          while (out.length < k) out.push(pool.splice((Math.random() * pool.length) | 0, 1)[0]);
+          return out;
+        };
+
+        let positions = pick(N, new Set());
+        let goals, paths, endTick;
+        function newRound() {
+          for (let tries = 0; tries < 30; tries++) {
+            goals = pick(N, new Set(positions));
+            paths = solve(positions, goals);
+            if (paths) { endTick = Math.max(...paths.map(p => p[p.length - 1].t)); return; }
+          }
+          positions = pick(N, new Set());
+          newRound();
+        }
+        newRound();
+
+        function locate(p, tau) {
+          let i = 0;
+          while (i + 1 < p.length && p[i + 1].t <= tau) i++;
+          if (i + 1 >= p.length) return { a: p[i].c, b: p[i].c, u: 0, next: i + 1 };
+          const a = p[i], b = p[i + 1];
+          return { a: a.c, b: b.c, u: (tau - a.t) / (b.t - a.t), next: i + 1 };
+        }
+
+        const canvas = document.getElementById("mapf");
+        if (!canvas || !canvas.getContext) return;
+        const ctx = canvas.getContext("2d");
+        let cs = 0;
+        function resize() {
+          const r = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+          const w = r.width || 150, h = r.height || 105;
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          cs = w / W;
+        }
+        resize();
+        window.addEventListener("resize", resize);
+
+        const center = c => [(c % W + 0.5) * cs, (((c / W) | 0) + 0.5) * cs];
+        const ease = u => u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+        const roundRect = (x, y, w, h, r) => {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+          ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+          ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+          ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+          ctx.closePath();
+        };
+
+        function draw(tau) {
+          ctx.fillStyle = PALETTE.paper;
+          ctx.fillRect(0, 0, W * cs, H * cs);
+
+          ctx.fillStyle = PALETTE.cell;
+          for (const c of free) { const [x, y] = center(c); ctx.beginPath(); ctx.arc(x, y, Math.max(1, cs * 0.06), 0, Math.PI * 2); ctx.fill(); }
+
+          ctx.fillStyle = PALETTE.shelf; ctx.strokeStyle = PALETTE.edge; ctx.lineWidth = 1;
+          for (const [y, a, b] of SHELVES) {
+            const pad = cs * 0.1;
+            roundRect(a * cs + pad, y * cs + pad, (b - a + 1) * cs - 2 * pad, cs - 2 * pad, cs * 0.12);
+            ctx.fill(); ctx.stroke();
+          }
+
+          const now = paths.map(p => {
+            const { a, b, u, next } = locate(p, tau);
+            const [ax, ay] = center(a), [bx, by] = center(b), e = ease(u);
+            return { next, px: ax + (bx - ax) * e, py: ay + (by - ay) * e };
+          });
+
+          ctx.lineJoin = "round"; ctx.lineCap = "round";
+          paths.forEach((p, i) => {
+            const col = COLORS[i], { next, px, py } = now[i];
+            ctx.strokeStyle = col; ctx.globalAlpha = 0.35; ctx.lineWidth = Math.max(1.2, cs * 0.08);
+            ctx.beginPath(); ctx.moveTo(px, py);
+            for (let k = next; k < p.length; k++) { const [x, y] = center(p[k].c); ctx.lineTo(x, y); }
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+            const [gx, gy] = center(goals[i]), g = cs * 0.26;
+            ctx.lineWidth = Math.max(1.2, cs * 0.07);
+            ctx.strokeRect(gx - g, gy - g, 2 * g, 2 * g);
+          });
+
+          now.forEach(({ px, py }, i) => {
+            const r = cs * 0.34;
+            ctx.fillStyle = COLORS[i];
+            ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = PALETTE.paper;
+            const d = DUR[i], pr = Math.max(0.9, r * 0.17), gap = pr * 2.6;
+            for (let k = 0; k < d; k++) {
+              ctx.beginPath(); ctx.arc(px + (k - (d - 1) / 2) * gap, py, pr, 0, Math.PI * 2); ctx.fill();
+            }
+          });
+        }
+
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { draw(0); return; }
+
+        let t0 = performance.now();
+        function frame(now) {
+          const tau = (now - t0) / TICK_MS;
+          if (tau < endTick) {
+            draw(tau);
+          } else {
+            draw(endTick);
+            if ((now - t0) > endTick * TICK_MS + PAUSE_MS) { positions = goals.slice(); newRound(); t0 = now; }
+          }
+          requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      })();
+    </script>
+  </body>
 </html>

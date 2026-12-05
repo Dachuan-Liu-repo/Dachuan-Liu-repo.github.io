@@ -58,13 +58,13 @@
     <h2>Four sizes</h2>
     <ul class="sizes">
       <li><b>20</b><span>Full rigid-body physics in MuJoCo: a block becomes a line.</span></li>
-      <li><b>1,029</b><span>38 groups each gather, walk to a segment of a U and build it. 98% of target sites filled.</span></li>
-      <li><b>10,121</b><span>370 groups, same method. 96% of target sites filled.</span></li>
+      <li><b>968</b><span>One connected net of chains becomes one connected U. 38 groups join the standing wall one after another; all 968 target sites filled.</span></li>
+      <li><b>10,121</b><span>Earlier version, 370 groups that travel separately and are not connected to each other. 96% of target sites filled.</span></li>
       <li><b>100,000</b><span>One structure, block to U: 15.8 million rolls planned and checked in two to three minutes.</span></li>
     </ul>
   </section>
 
-  <p class="note">Limits: in the group runs the U is built in separate segments, and forces between groups are not modelled. Code is available on request.</p>
+  <p class="note">Limits: the connected run has been done only up to 968 modules, once per scene. In the 10,121-module run the U is built in separate segments, and forces between groups are not modelled. Code is available on request.</p>
 </main>
 </body>
 </html>
