@@ -40,6 +40,8 @@
   .sizes li:last-child { border-bottom: 1px solid var(--rule); }
   .sizes b { font-weight: 600; font-variant-numeric: tabular-nums; }
   .note { color: var(--muted); font-size: 0.95rem; }
+  .links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.6rem; margin-top: 1rem; font-weight: 500; }
+  .sizes a { white-space: nowrap; }
   @media (max-width: 520px) { body { font-size: 16px; } .sizes li { grid-template-columns: 1fr; gap: 0; } }
 </style>
 </head>
@@ -49,7 +51,8 @@
   <section>
     <h1>A lattice simulator for magnetic rolling modular robots</h1>
     <p>Disc-shaped robots that roll around one another can rearrange themselves into new shapes. This simulator plans those moves and checks each one against magnet and friction forces.</p>
-    <p class="by">University of Michigan, Robotics Department. Advisor: Prof. Steven Ceron</p>
+    <p class="by">University of Michigan. Advisor: Prof. Steven Ceron</p>
+    <p class="links"><a href="https://dachuan-liu-repo.github.io/lattice_sim/connected_968.html">Interactive demo: 968 modules</a><a href="https://dachuan-liu-repo.github.io/lattice_sim/lattice_100000.html">Interactive demo: 100,000 modules</a><a href="https://github.com/Dachuan-Liu-repo/lattice_sim">Code on GitHub</a></p>
   </section>
 
   <div class="film"><video controls preload="metadata" playsinline poster="poster.jpg" src="demo.mp4"></video></div>
@@ -58,13 +61,13 @@
     <h2>Four sizes</h2>
     <ul class="sizes">
       <li><b>20</b><span>Full rigid-body physics in MuJoCo: a block becomes a line.</span></li>
-      <li><b>968</b><span>One connected net of chains becomes one connected U. 38 groups join the standing wall one after another; all 968 target sites filled.</span></li>
+      <li><b>968</b><span>One connected net of chains becomes one connected U. 38 groups join the standing wall one after another; all 968 target sites filled. <a href="https://dachuan-liu-repo.github.io/lattice_sim/connected_968.html">Try it</a></span></li>
       <li><b>10,121</b><span>Earlier version, 370 groups that travel separately and are not connected to each other. 96% of target sites filled.</span></li>
-      <li><b>100,000</b><span>One structure, block to U: 15.8 million rolls planned and checked in two to three minutes.</span></li>
+      <li><b>100,000</b><span>One structure, block to U: 15.8 million rolls planned and checked in two to three minutes. <a href="https://dachuan-liu-repo.github.io/lattice_sim/lattice_100000.html">Try it</a> (lattice only, 47 MB)</span></li>
     </ul>
   </section>
 
-  <p class="note">Limits: the connected run has been done only up to 968 modules, once per scene. In the 10,121-module run the U is built in separate segments, and forces between groups are not modelled. Code is available on request.</p>
+  <p class="note">Limits: the connected run has been done only up to 968 modules, once per scene. In the 10,121-module run the U is built in separate segments, and forces between groups are not modelled. The planner, the simulator and the viewer are <a href="https://github.com/Dachuan-Liu-repo/lattice_sim">on GitHub</a>; the force and motion models are not public.</p>
 </main>
 </body>
 </html>
